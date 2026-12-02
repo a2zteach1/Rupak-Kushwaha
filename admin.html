@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+
+<!-- ===== Theme init (syncs with main website) ===== -->
+<script>
+(function(){
+  try{
+    var saved = localStorage.getItem('a2z-theme') || 'system';
+    var resolved = saved === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : saved;
+    document.documentElement.setAttribute('data-theme', resolved);
+  }catch(e){}
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Admin · Rupak Kushwaha</title>
+<link rel="shortcut icon" href="image/logo.png" type="image/x-icon">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+  :root{
+    --teal-deep:#0B5E63; --teal-dark:#063C40; --teal-text:#063C40;
+    --mint:#E7F5EF; --mint-soft:#F4FBF8;
+    --coral:#FF6B5B; --coral-dark:#E5503F; --gold:#F5A623;
+    --ink:#14282A; --ink-soft:#46605F;
+    --paper:#FDFBF6; --white:#ffffff;
+    --line:rgba(11,94,99,0.14);
+    --danger:#D63031; --ok:#00A383;
+    --shadow:0 18px 40px -18px rgba(6,60,64,0.35);
+    --radius-lg:24px; --radius-sm:14px;
+    --ff-display:'Fraunces',serif; --ff-body:'Manrope',sans-serif;
+  }
+  :root[data-theme="dark"]{
+    --mint:#15302E; --mint-soft:#101B1C; --white:#172325; --paper:#0E1516;
+    --ink:#EAF3F1; --ink-soft:#9FB8B5; --line:rgba(255,255,255,0.14);
+    --teal-text:#6FE0D2; --shadow:0 18px 40px -18px rgba(0,0,0,0.6);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  [hidden]{ display:none !important; }
+  body{
+    font-family:var(--ff-body); color:var(--ink); background:var(--paper);
+    -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  button,input,select{ font-family:inherit; font-size:1rem; color:inherit; }
+  .grain-bg{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(11,94,99,.06) 0, transparent 45%),
+      radial-gradient(circle at 90% 10%, rgba(255,107,91,.07) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(245,166,35,.06) 0, transparent 45%);
+  }
+  .wrap{ width:100%; max-width:1080px; margin:0 auto; padding:0 clamp(16px,5vw,40px); position:relative; z-index:1; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 20px; border-radius:999px; border:1px solid transparent; cursor:pointer;
+    font-weight:700; font-size:.92rem; transition:background .2s, transform .2s, opacity .2s;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn[disabled]{ opacity:.6; cursor:not-allowed; }
+  .btn-primary{ background:var(--teal-deep); color:#fff; box-shadow:0 8px 18px -6px rgba(11,94,99,.45); }
+  .btn-primary:hover:not([disabled]){ background:var(--coral); }
+  .btn-ghost{ background:var(--white); border-color:var(--line); color:var(--ink-soft); }
+  .btn-ghost:hover{ color:var(--teal-text); border-color:var(--teal-deep); }
+  .btn-danger{ background:rgba(214,48,49,.1); color:var(--danger); }
+  .btn-danger:hover{ background:var(--danger); color:#fff; }
+  .btn-sm{ padding:8px 14px; font-size:.84rem; }
+
+  /* ---------- loader ---------- */
+  #boot{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:50; background:var(--paper); }
+  .spinner{ width:38px; height:38px; border:4px solid var(--line); border-top-color:var(--teal-deep); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ---------- login ---------- */
+  #loginView{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; position:relative; z-index:1; }
+  .login-card{
+    width:100%; max-width:410px; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-lg); padding:34px 28px 28px; box-shadow:var(--shadow);
+  }
+  .login-card .mark{
+    width:56px; height:56px; border-radius:16px; margin:0 auto 16px;
+    background:linear-gradient(135deg,var(--teal-deep),var(--teal-dark));
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    font-family:var(--ff-display); font-weight:700; font-size:1.4rem;
+    box-shadow:0 8px 18px -6px rgba(6,60,64,.55);
+  }
+  .login-card h1{ font-family:var(--ff-display); font-weight:600; font-size:1.6rem; text-align:center; }
+  .login-card .sub{ text-align:center; color:var(--ink-soft); font-size:.92rem; margin:6px 0 22px; }
+
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-weight:700; font-size:.82rem; margin-bottom:6px; color:var(--ink-soft); }
+  .field .hint{ font-size:.76rem; color:var(--ink-soft); margin-top:5px; }
+  .input, .select{
+    width:100%; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+    background:var(--mint-soft); outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  .input:focus, .select:focus{ border-color:var(--teal-deep); box-shadow:0 0 0 4px rgba(11,94,99,.12); }
+  .select{ appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:38px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2346605F' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center;
+  }
+  .pw-wrap{ position:relative; }
+  .pw-wrap .input{ padding-right:46px; }
+  .pw-toggle{ position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:none; background:none; cursor:pointer; color:var(--ink-soft); }
+  .form-error{ background:rgba(214,48,49,.1); color:var(--danger); border-radius:12px; padding:10px 14px; font-size:.86rem; font-weight:600; margin-bottom:14px; }
+  .form-ok{ background:rgba(0,163,131,.12); color:var(--ok); border-radius:12px; padding:10px 14px; font-size:.86rem; font-weight:600; margin-bottom:14px; }
+  .link-btn{ background:none; border:none; cursor:pointer; color:var(--coral-dark); font-weight:700; font-size:.86rem; padding:4px; }
+  .login-card .btn{ width:100%; }
+  .login-foot{ text-align:center; margin-top:14px; }
+
+  /* ---------- dashboard top bar ---------- */
+  .topbar{ position:sticky; top:0; z-index:30; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .topbar-in{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; }
+  .brand{ display:flex; align-items:center; gap:12px; font-family:var(--ff-display); font-weight:600; color:var(--teal-text); min-width:0; }
+  .brand .mark{ width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--teal-deep),var(--teal-dark)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex-shrink:0; }
+  .brand small{ display:block; font-family:var(--ff-body); font-size:.68rem; font-weight:700; color:var(--coral-dark); letter-spacing:.04em; }
+  .top-actions{ display:flex; align-items:center; gap:8px; }
+  .who{ font-size:.82rem; color:var(--ink-soft); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  main{ padding:34px 0 80px; }
+  .page-title{ font-family:var(--ff-display); font-weight:600; font-size:clamp(1.6rem,3.4vw,2.2rem); }
+  .page-sub{ color:var(--ink-soft); margin:6px 0 26px; }
+  .crumbs{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+
+  /* ---------- dashboard cards ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .opt-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-lg);
+    padding:26px 24px; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:14px;
+    box-shadow:0 12px 28px -18px rgba(6,60,64,.25); transition:transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .opt-card:hover{ transform:translateY(-5px); border-color:var(--teal-deep); box-shadow:0 20px 36px -16px rgba(6,60,64,.35); }
+  .opt-icon{ width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+  .opt-card.apps .opt-icon{ background:rgba(255,107,91,.14); color:var(--coral-dark); }
+  .opt-card.dl .opt-icon{ background:rgba(0,184,148,.14); color:#00b894; }
+  .opt-card.contact .opt-icon{ background:rgba(123,92,255,.14); color:#7B5CFF; }
+  .set-card{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius-lg); padding:22px 22px 8px; margin-bottom:18px; }
+  .set-card h2{ font-family:var(--ff-display); font-weight:600; font-size:1.15rem; margin-bottom:4px; }
+  .set-card .sub{ color:var(--ink-soft); font-size:.85rem; margin-bottom:16px; }
+  .save-bar{ position:sticky; bottom:0; padding:14px 0; background:linear-gradient(to top, var(--paper) 70%, transparent); display:flex; gap:12px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+  .save-bar .note{ font-size:.82rem; color:var(--ink-soft); margin-right:auto; }
+  .opt-card h2{ font-family:var(--ff-display); font-weight:600; font-size:1.3rem; }
+  .opt-card p{ color:var(--ink-soft); font-size:.92rem; line-height:1.5; }
+  .opt-count{ font-weight:800; font-size:.84rem; color:var(--teal-text); background:var(--mint); padding:5px 12px; border-radius:999px; align-self:flex-start; }
+
+  /* ---------- list panel ---------- */
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  .panel-head .btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .notice{ background:var(--mint); border:1px dashed var(--teal-deep); border-radius:var(--radius-sm); padding:16px 18px; margin-bottom:18px; font-size:.9rem; line-height:1.55; }
+  .notice .btn{ margin-top:10px; }
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .row{
+    display:flex; align-items:center; gap:14px; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-sm); padding:12px 14px;
+  }
+  .row .ico{ width:46px; height:46px; border-radius:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; }
+  .row .ico.fa-ico{ background:var(--mint); color:var(--teal-text); font-size:1.2rem; }
+  .row .meta{ flex:1; min-width:0; }
+  .row .nm{ font-weight:700; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .ds{ font-size:.8rem; color:var(--ink-soft); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pill{ display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:.3px; padding:3px 10px; border-radius:999px; background:var(--mint); color:var(--teal-text); margin-right:6px; }
+  .row .acts{ display:flex; gap:6px; flex-shrink:0; }
+  .empty{ text-align:center; padding:48px 16px; color:var(--ink-soft); background:var(--white); border:1px dashed var(--line); border-radius:var(--radius-sm); }
+
+  /* ---------- modal ---------- */
+  .modal-bg{ position:fixed; inset:0; z-index:100; background:rgba(6,30,32,.55); display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow-y:auto; }
+  .modal{ width:100%; max-width:520px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-lg); padding:26px 24px 22px; box-shadow:var(--shadow); margin:auto; }
+  .modal h3{ font-family:var(--ff-display); font-weight:600; font-size:1.35rem; margin-bottom:18px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .with-prev{ display:flex; gap:10px; align-items:stretch; }
+  .with-prev .select{ flex:1; min-width:0; }
+  .prev{ width:48px; flex-shrink:0; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; background:var(--mint); color:var(--teal-text); border:1.5px solid var(--line); }
+  .modal-foot{ display:flex; gap:10px; justify-content:flex-end; margin-top:8px; }
+  .extra{ margin-top:8px; }
+
+  /* ---------- toast ---------- */
+  #toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; z-index:200;
+    background:var(--teal-dark); color:#fff; padding:12px 20px; border-radius:999px; font-weight:700; font-size:.9rem; box-shadow:var(--shadow); transition:all .25s; max-width:90vw; text-align:center; }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.err{ background:var(--danger); }
+
+  @media (max-width:600px){
+    .grid2{ grid-template-columns:1fr; }
+    .who{ display:none; }
+    .row{ flex-wrap:wrap; }
+    .row .acts{ width:100%; justify-content:flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain-bg" aria-hidden="true"></div>
+<div id="boot"><div class="spinner"></div></div>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginView" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="mark">RK</div>
+    <h1>Admin Login</h1>
+    <p class="sub">Sign in to manage your website</p>
+
+    <div id="loginMsg" hidden></div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input class="input" type="email" id="email" name="email" autocomplete="username" required placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input class="input" type="password" id="password" name="password" autocomplete="current-password" required placeholder="••••••••">
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    <div class="login-foot"><button type="button" class="link-btn" id="forgotBtn">Forgot password?</button></div>
+  </form>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dashView" hidden>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a href="/" class="brand">
+        <span class="mark">RK</span>
+        <span>Admin Dashboard<small>RUPAK KUSHWAHA</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="who" id="whoEmail"></span>
+        <a href="/" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> View site</a>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Home -->
+    <div id="homeView">
+      <h1 class="page-title">Welcome back 👋</h1>
+      <p class="page-sub">Choose what you want to update on your website.</p>
+      <div class="stats">
+        <button class="opt-card apps" id="openApps">
+          <div class="opt-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+          <h2>Update My Apps</h2>
+          <p>Add, edit or remove the apps shown in the “My Apps” section of your home page.</p>
+          <span class="opt-count" id="appsCount">…</span>
+        </button>
+        <button class="opt-card dl" id="openDl">
+          <div class="opt-icon"><i class="fa-solid fa-download"></i></div>
+          <h2>Update Downloads</h2>
+          <p>Add, edit or remove download files and change their Google Drive file ID.</p>
+          <span class="opt-count" id="dlCount">…</span>
+        </button>
+        <button class="opt-card contact" id="openSettings">
+          <div class="opt-icon"><i class="fa-solid fa-address-card"></i></div>
+          <h2>Social &amp; Contact</h2>
+          <p>Change your social media links, email, phone, location and footer links.</p>
+          <span class="opt-count">Links &amp; details</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Apps manager -->
+    <div id="appsView" hidden>
+      <div class="crumbs"><button class="btn btn-ghost btn-sm" data-back><i class="fa-solid fa-arrow-left"></i> Back</button></div>
+      <div class="panel-head">
+        <div>
+          <h1 class="page-title">My Apps</h1>
+          <p class="page-sub" style="margin-bottom:0">Shown on your home page under “Tools &amp; apps I've built”.</p>
+        </div>
+        <div class="btns"><button class="btn btn-primary" id="addAppBtn"><i class="fa-solid fa-plus"></i> Add App</button></div>
+      </div>
+      <div class="list" id="appsList"></div>
+    </div>
+
+    <!-- Downloads manager -->
+    <div id="dlView" hidden>
+      <div class="crumbs"><button class="btn btn-ghost btn-sm" data-back><i class="fa-solid fa-arrow-left"></i> Back</button></div>
+      <div class="panel-head">
+        <div>
+          <h1 class="page-title">Downloads</h1>
+          <p class="page-sub" style="margin-bottom:0">Shown on <b>/download</b>. Update the Drive ID here to change a file.</p>
+        </div>
+        <div class="btns"><button class="btn btn-primary" id="addDlBtn"><i class="fa-solid fa-plus"></i> Add File</button></div>
+      </div>
+      <div class="list" id="dlList"></div>
+    </div>
+
+    <!-- Social & contact settings -->
+    <div id="settingsView" hidden>
+      <div class="crumbs"><button class="btn btn-ghost btn-sm" data-back><i class="fa-solid fa-arrow-left"></i> Back</button></div>
+      <h1 class="page-title">Social &amp; Contact</h1>
+      <p class="page-sub">These appear in the Contact section and footer of your home page. Leave a field empty to hide it from the site.</p>
+      <form id="settingsForm" novalidate>
+        <div id="settingsFields"></div>
+        <div id="setErr" class="form-error" hidden></div>
+        <div class="save-bar">
+          <span class="note" id="setNote"></span>
+          <button type="submit" class="btn btn-primary" id="setSave"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</section>
+
+<!-- ================= APP MODAL ================= -->
+<div class="modal-bg" id="appModal" hidden>
+  <form class="modal" id="appForm">
+    <h3 id="appModalTitle">Add App</h3>
+
+    <div class="field">
+      <label for="appName">App Name</label>
+      <input class="input" id="appName" required maxlength="60" placeholder="e.g. Timer App">
+    </div>
+
+    <div class="field">
+      <label for="appType">Type</label>
+      <select class="select" id="appType"></select>
+      <input class="input extra" id="appTypeCustom" placeholder="Enter custom type" hidden maxlength="24">
+    </div>
+
+    <div class="field">
+      <label for="appIcon">Icon</label>
+      <div class="with-prev">
+        <select class="select" id="appIcon"></select>
+        <div class="prev" id="appIconPrev"></div>
+      </div>
+      <input class="input extra" id="appIconCustom" placeholder="Paste any emoji, e.g. 🚀" hidden maxlength="8">
+    </div>
+
+    <div class="field">
+      <label for="appColor">Icon Colour</label>
+      <div class="with-prev">
+        <select class="select" id="appColor"></select>
+        <div class="prev" id="appColorPrev"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="appUrl">App URL</label>
+      <input class="input" id="appUrl" type="url" required placeholder="https://your-app.netlify.app/">
+    </div>
+
+    <div id="appErr" class="form-error" hidden></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="appSave"><i class="fa-solid fa-floppy-disk"></i> Save App</button>
+    </div>
+  </form>
+</div>
+
+<!-- ================= DOWNLOAD MODAL ================= -->
+<div class="modal-bg" id="dlModal" hidden>
+  <form class="modal" id="dlForm">
+    <h3 id="dlModalTitle">Add File</h3>
+
+    <div class="field">
+      <label for="dlName">Name</label>
+      <input class="input" id="dlName" required maxlength="80" placeholder="e.g. Sudoku">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="dlCategory">Category</label>
+        <select class="select" id="dlCategory"></select>
+      </div>
+      <div class="field">
+        <label for="dlType">Type</label>
+        <select class="select" id="dlType"></select>
+      </div>
+    </div>
+    <input class="input extra" id="dlTypeCustom" placeholder="Enter custom type, e.g. RAR" hidden maxlength="24" style="margin:-6px 0 16px">
+
+    <div class="field">
+      <label for="dlSizeNum">Size</label>
+      <div class="grid2">
+        <input class="input" id="dlSizeNum" inputmode="decimal" placeholder="e.g. 59.2" required>
+        <select class="select" id="dlSizeUnit"><option>KB</option><option selected>MB</option><option>GB</option></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dlIcon">Icon</label>
+      <div class="with-prev">
+        <select class="select" id="dlIcon"></select>
+        <div class="prev" id="dlIconPrev"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dlDrive">Google Drive File ID</label>
+      <input class="input" id="dlDrive" required placeholder="1bQN9nAYsYeSx6-quwJr5iUWASP1vfnEc" autocomplete="off" spellcheck="false">
+      <div class="hint">Paste the file ID, or the full Drive share link — the ID is picked out automatically. Direct links (Mediafire, GitHub, Dropbox) also work.</div>
+    </div>
+
+    <div id="dlErr" class="form-error" hidden></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="dlSave"><i class="fa-solid fa-floppy-disk"></i> Save File</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
+    from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, collection, getDocs, getDoc, addDoc, setDoc, deleteDoc, doc, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  /* ===================== CONFIG ===================== */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCqOHWZAwOBSAEHAS4xtWMs6vhPAG-FDXE",
+    authDomain: "rupak-kushwaha.firebaseapp.com",
+    projectId: "rupak-kushwaha",
+    storageBucket: "rupak-kushwaha.firebasestorage.app",
+    messagingSenderId: "126732931884",
+    appId: "1:126732931884:web:a58e45e2f18a1619fc1289",
+    measurementId: "G-HSM5Z9PDDY"
+  };
+  const ADMIN_EMAIL = "rupakkushwaha144@gmail.com";
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  /* ===================== OPTIONS (dropdowns) ===================== */
+  const APP_TYPES = ["Tool","Productivity","Utility","Game","Education","Resource","Entertainment","Finance"];
+  const APP_ICONS = [
+    ["⏱️","Timer"],["🎂","Birthday"],["🏫","School"],["🌐","Website"],["🔢","Numbers"],["🧮","Calculator"],
+    ["📚","Books"],["🔍","Search"],["⚖️","Law"],["📖","Notes"],["📊","Chart"],["🎥","Video"],
+    ["🎮","Game"],["🔤","Alphabet"],["🧩","Puzzle"],["🛠️","Tools"],["📱","Mobile app"],["💰","Money"],
+    ["📝","Write"],["🎵","Music"],["📷","Camera"],["✅","Tasks"],["🚀","Rocket"],["💡","Idea"],
+    ["🎨","Design"],["🔐","Security"],["⚡","Fast"],["📅","Calendar"]
+  ];
+  const APP_COLORS = [
+    ["#FF6B5B","#F5A623","Coral → Gold"],["#E5503F","#FF6B5B","Red → Coral"],["#0B5E63","#2ee6a6","Teal → Mint"],
+    ["#1E3C72","#2A5298","Deep Blue"],["#8E2DE2","#4A00E0","Purple"],["#11998E","#38EF7D","Green"],
+    ["#7B5CFF","#FF6B5B","Violet → Coral"],["#0B5E63","#0077B5","Teal → Blue"],["#4a00e0","#7B5CFF","Indigo → Violet"],
+    ["#F5A623","#F2C94C","Gold"],["#E5503F","#7B5CFF","Red → Violet"],["#F5A623","#FF6B5B","Gold → Coral"]
+  ];
+  const DL_CATEGORIES = [
+    ["app","Apps"],["project","Projects"],["code","Source Code"],["audio","Audio"],["video","Video"],["pdf","PDF / Docs"],["image","Images"]
+  ];
+  const DL_TYPES = ["APK","ZIP Code","ZIP","RAR","MP3","MP4","PDF","DOCX","PPTX","XLSX","TXT","PNG / SVG","JPG"];
+  const DL_ICONS = [
+    ["fa-brands fa-android","Android app"],["fa-solid fa-mobile-screen-button","Mobile app"],["fa-solid fa-gamepad","Game"],
+    ["fa-solid fa-folder-open","Project folder"],["fa-solid fa-file-code","Source code"],["fa-solid fa-file-zipper","ZIP archive"],
+    ["fa-solid fa-file-audio","Audio"],["fa-solid fa-music","Music"],["fa-solid fa-file-video","Video"],["fa-solid fa-video","Video camera"],
+    ["fa-solid fa-file-lines","Document"],["fa-solid fa-file-pdf","PDF"],["fa-solid fa-file-word","Word"],["fa-solid fa-file-excel","Excel"],
+    ["fa-solid fa-file-powerpoint","PowerPoint"],["fa-solid fa-book","Book"],["fa-solid fa-file-image","Image"],["fa-solid fa-image","Picture"],
+    ["fa-solid fa-calculator","Calculator"],["fa-solid fa-file","Generic file"]
+  ];
+  // Suggested type + icon when the category changes (only used when adding a new file)
+  const CAT_DEFAULTS = {
+    app:["APK","fa-brands fa-android"], project:["ZIP","fa-solid fa-folder-open"], code:["ZIP Code","fa-solid fa-file-code"],
+    audio:["MP3","fa-solid fa-file-audio"], video:["MP4","fa-solid fa-file-video"], pdf:["PDF","fa-solid fa-file-lines"], image:["PNG / SVG","fa-solid fa-file-image"]
+  };
+
+  /* ===================== HELPERS ===================== */
+  const $  = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const CUSTOM = "__custom__";
+
+  if (location.pathname.endsWith("admin.html")) history.replaceState(null, "", "/admin");
+
+  let toastTimer;
+  function toast(msg, isErr = false){
+    const t = $("toast");
+    t.textContent = msg; t.className = "show" + (isErr ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.className = "", 3200);
+  }
+  function show(el, on){ el.hidden = !on; }
+  function fillSelect(sel, opts, withCustom){
+    sel.innerHTML = opts.map(o => Array.isArray(o)
+      ? `<option value="${esc(o[0])}">${esc(o[1] ?? o[0])}</option>`
+      : `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+    if (withCustom) sel.insertAdjacentHTML("beforeend", `<option value="${CUSTOM}">Other… (type your own)</option>`);
+  }
+  function setSelect(sel, customInput, value){
+    const has = [...sel.options].some(o => o.value === value);
+    if (has){ sel.value = value; customInput && show(customInput, false); }
+    else if (customInput){ sel.value = CUSTOM; customInput.value = value || ""; show(customInput, true); }
+  }
+  function getSelect(sel, customInput){
+    return sel.value === CUSTOM ? customInput.value.trim() : sel.value;
+  }
+  function friendlyError(e){
+    const c = e && e.code || "";
+    if (c.includes("permission-denied")) return "Permission denied. Check that your Firestore rules are published (see SETUP-ADMIN.md).";
+    if (c.includes("unavailable") || c.includes("network")) return "Network problem. Please check your internet and try again.";
+    return (e && e.message) || "Something went wrong.";
+  }
+
+  /* ===================== AUTH ===================== */
+  function loginMsg(text, ok = false){
+    const m = $("loginMsg");
+    if (!text){ show(m, false); return; }
+    m.className = ok ? "form-ok" : "form-error"; m.textContent = text; show(m, true);
+  }
+
+  $("pwToggle").addEventListener("click", () => {
+    const p = $("password"); const hide = p.type === "password";
+    p.type = hide ? "text" : "password";
+    $("pwToggle").innerHTML = `<i class="fa-regular ${hide ? "fa-eye-slash" : "fa-eye"}"></i>`;
+  });
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); loginMsg("");
+    const email = $("email").value.trim();
+    if (email.toLowerCase() !== ADMIN_EMAIL){ loginMsg("Invalid email or password."); return; }
+    const btn = $("loginBtn"); btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Signing in…`;
+    try{
+      await signInWithEmailAndPassword(auth, email, $("password").value);
+    }catch(err){
+      const c = err.code || "";
+      if (c.includes("too-many-requests")) loginMsg("Too many attempts. Please wait a few minutes and try again.");
+      else if (c.includes("network")) loginMsg("Network problem. Please check your internet.");
+      else if (c.includes("operation-not-allowed")) loginMsg("Email/Password sign-in is not enabled in Firebase Authentication.");
+      else loginMsg("Invalid email or password.");
+    }finally{
+      btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Login`;
+    }
+  });
+
+  $("forgotBtn").addEventListener("click", async () => {
+    loginMsg("");
+    const email = $("email").value.trim();
+    if (email.toLowerCase() !== ADMIN_EMAIL){ loginMsg("Enter the admin email above first."); return; }
+    try{ await sendPasswordResetEmail(auth, email); loginMsg("Password reset email sent. Check your inbox.", true); }
+    catch{ loginMsg("Could not send reset email. Try again later."); }
+  });
+
+  $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+  onAuthStateChanged(auth, (user) => {
+    show($("boot"), false);
+    if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL){
+      show($("loginView"), false); show($("dashView"), true);
+      $("whoEmail").textContent = user.email;
+      showHome(); loadAll();
+    } else {
+      show($("dashView"), false); show($("loginView"), true);
+      if (user){ signOut(auth); loginMsg("Invalid email or password."); }  // signed in as someone else → nothing is shown
+    }
+  });
+
+  /* ===================== NAVIGATION ===================== */
+  const views = ["homeView","appsView","dlView","settingsView"];
+  function go(id){ views.forEach(v => show($(v), v === id)); window.scrollTo(0,0); }
+  function showHome(){ go("homeView"); }
+  $("openApps").addEventListener("click", () => go("appsView"));
+  $("openDl").addEventListener("click", () => go("dlView"));
+  $("openSettings").addEventListener("click", () => { go("settingsView"); loadSettings(); });
+  document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", showHome));
+
+  /* ===================== DATA ===================== */
+  let appsData = [], dlData = [];
+
+  async function loadCollection(name){
+    const snap = await getDocs(query(collection(db, name), orderBy("order")));
+    return snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  }
+  async function loadAll(){
+    try{
+      [appsData, dlData] = await Promise.all([loadCollection("apps"), loadCollection("downloads")]);
+    }catch(e){ toast(friendlyError(e), true); }
+    renderApps(); renderDl();
+  }
+
+  /* ---------- Apps list ---------- */
+  function renderApps(){
+    $("appsCount").textContent = appsData.length + (appsData.length === 1 ? " app" : " apps");
+    const list = $("appsList");
+    if (!appsData.length){ list.innerHTML = `<div class="empty">No apps yet. Click <b>Add App</b> to add your first one.</div>`; return; }
+    list.innerHTML = appsData.map(a => `
+      <div class="row">
+        <div class="ico" style="background:linear-gradient(135deg,${esc(a.color1)},${esc(a.color2)})">${esc(a.icon)}</div>
+        <div class="meta">
+          <div class="nm">${esc(a.name)}</div>
+          <div class="ds"><span class="pill">${esc(a.tag)}</span>${esc(a.link)}</div>
+        </div>
+        <div class="acts">
+          <button class="btn btn-ghost btn-sm" data-edit-app="${esc(a.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-app="${esc(a.id)}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join("");
+  }
+  $("appsList").addEventListener("click", async (e) => {
+    const ed = e.target.closest("[data-edit-app]"), de = e.target.closest("[data-del-app]");
+    if (ed) openAppModal(appsData.find(a => a.id === ed.dataset.editApp));
+    if (de){
+      const a = appsData.find(x => x.id === de.dataset.delApp);
+      if (!confirm(`Delete "${a.name}" from your website?`)) return;
+      try{ await deleteDoc(doc(db, "apps", a.id)); toast("App deleted"); await loadAll(); }
+      catch(err){ toast(friendlyError(err), true); }
+    }
+  });
+
+  /* ---------- Downloads list ---------- */
+  function renderDl(){
+    $("dlCount").textContent = dlData.length + (dlData.length === 1 ? " file" : " files");
+    const list = $("dlList");
+    if (!dlData.length){ list.innerHTML = `<div class="empty">No files yet. Click <b>Add File</b> to add your first one.</div>`; return; }
+    const catName = Object.fromEntries(DL_CATEGORIES);
+    list.innerHTML = dlData.map(f => `
+      <div class="row">
+        <div class="ico fa-ico"><i class="${esc(f.icon)}"></i></div>
+        <div class="meta">
+          <div class="nm">${esc(f.title)}</div>
+          <div class="ds"><span class="pill">${esc(catName[f.category] || f.category)}</span>${esc(f.type)} · ${esc(f.size)} · ID: ${esc(f.driveId)}</div>
+        </div>
+        <div class="acts">
+          <button class="btn btn-ghost btn-sm" data-edit-dl="${esc(f.id)}"><i class="fa-solid fa-pen"></i> Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-dl="${esc(f.id)}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join("");
+  }
+  $("dlList").addEventListener("click", async (e) => {
+    const ed = e.target.closest("[data-edit-dl]"), de = e.target.closest("[data-del-dl]");
+    if (ed) openDlModal(dlData.find(f => f.id === ed.dataset.editDl));
+    if (de){
+      const f = dlData.find(x => x.id === de.dataset.delDl);
+      if (!confirm(`Delete "${f.title}" from your downloads?`)) return;
+      try{ await deleteDoc(doc(db, "downloads", f.id)); toast("File deleted"); await loadAll(); }
+      catch(err){ toast(friendlyError(err), true); }
+    }
+  });
+
+  /* ===================== APP MODAL ===================== */
+  fillSelect($("appType"), APP_TYPES, true);
+  fillSelect($("appIcon"), APP_ICONS.map(i => [i[0], i[0] + "  " + i[1]]), true);
+  fillSelect($("appColor"), APP_COLORS.map(c => [c[0] + "|" + c[1], c[2]]), false);
+
+  let editingAppId = null;
+  function appIconValue(){ return getSelect($("appIcon"), $("appIconCustom")); }
+  function updateAppPreview(){
+    $("appIconPrev").textContent = appIconValue() || "🙂";
+    const [c1, c2] = $("appColor").value.split("|");
+    $("appColorPrev").style.background = `linear-gradient(135deg,${c1},${c2})`;
+    show($("appTypeCustom"), $("appType").value === CUSTOM);
+    show($("appIconCustom"), $("appIcon").value === CUSTOM);
+  }
+  ["appType","appIcon","appColor"].forEach(id => $(id).addEventListener("change", updateAppPreview));
+  $("appIconCustom").addEventListener("input", updateAppPreview);
+
+  function openAppModal(a){
+    editingAppId = a ? a.id : null;
+    $("appModalTitle").textContent = a ? "Edit App" : "Add App";
+    $("appName").value = a ? a.name : "";
+    $("appUrl").value = a ? a.link : "";
+    $("appTypeCustom").value = ""; $("appIconCustom").value = "";
+    setSelect($("appType"), $("appTypeCustom"), a ? a.tag : APP_TYPES[0]);
+    setSelect($("appIcon"), $("appIconCustom"), a ? a.icon : APP_ICONS[0][0]);
+    const colorKey = a ? a.color1 + "|" + a.color2 : APP_COLORS[0][0] + "|" + APP_COLORS[0][1];
+    if (![...$("appColor").options].some(o => o.value === colorKey)){
+      $("appColor").insertAdjacentHTML("beforeend", `<option value="${esc(colorKey)}">Current colour</option>`);
+    }
+    $("appColor").value = colorKey;
+    show($("appErr"), false);
+    updateAppPreview();
+    show($("appModal"), true); $("appName").focus();
+  }
+  $("addAppBtn").addEventListener("click", () => openAppModal(null));
+
+  $("appForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("appErr"); show(err, false);
+    const name = $("appName").value.trim(), tag = getSelect($("appType"), $("appTypeCustom")),
+          icon = appIconValue(), link = $("appUrl").value.trim();
+    if (!name || !tag || !icon){ err.textContent = "Please fill in the name, type and icon."; show(err, true); return; }
+    if (!/^https?:\/\//i.test(link)){ err.textContent = "The URL must start with https://"; show(err, true); return; }
+    const [color1, color2] = $("appColor").value.split("|");
+    const data = { name, tag, icon, link, color1, color2 };
+    const btn = $("appSave"); btn.disabled = true;
+    try{
+      if (editingAppId){
+        const old = appsData.find(a => a.id === editingAppId);
+        await setDoc(doc(db, "apps", editingAppId), { ...data, order: old.order ?? Date.now() });
+      } else {
+        await addDoc(collection(db, "apps"), { ...data, order: Date.now() });
+      }
+      show($("appModal"), false); toast(editingAppId ? "App updated" : "App added"); await loadAll();
+    }catch(ex){ err.textContent = friendlyError(ex); show(err, true); }
+    btn.disabled = false;
+  });
+
+  /* ===================== DOWNLOAD MODAL ===================== */
+  fillSelect($("dlCategory"), DL_CATEGORIES, false);
+  fillSelect($("dlType"), DL_TYPES, true);
+  fillSelect($("dlIcon"), DL_ICONS, false);
+
+  let editingDlId = null;
+  function updateDlPreview(){
+    $("dlIconPrev").innerHTML = `<i class="${esc($("dlIcon").value)}"></i>`;
+    show($("dlTypeCustom"), $("dlType").value === CUSTOM);
+  }
+  $("dlIcon").addEventListener("change", updateDlPreview);
+  $("dlType").addEventListener("change", updateDlPreview);
+  $("dlCategory").addEventListener("change", () => {
+    if (editingDlId) return;  // don't override choices while editing
+    const d = CAT_DEFAULTS[$("dlCategory").value];
+    if (d){ setSelect($("dlType"), $("dlTypeCustom"), d[0]); $("dlIcon").value = d[1]; }
+    updateDlPreview();
+  });
+
+  function parseSize(s){
+    const m = String(s || "").trim().match(/^([\d.,]+)\s*(KB|MB|GB)$/i);
+    return m ? { num:m[1], unit:m[2].toUpperCase() } : { num:String(s || ""), unit:"MB" };
+  }
+  function openDlModal(f){
+    editingDlId = f ? f.id : null;
+    $("dlModalTitle").textContent = f ? "Edit File" : "Add File";
+    $("dlName").value = f ? f.title : "";
+    $("dlDrive").value = f ? f.driveId : "";
+    $("dlTypeCustom").value = "";
+    $("dlCategory").value = f ? f.category : DL_CATEGORIES[0][0];
+    const d = CAT_DEFAULTS[$("dlCategory").value];
+    setSelect($("dlType"), $("dlTypeCustom"), f ? f.type : d[0]);
+    if (f && ![...$("dlIcon").options].some(o => o.value === f.icon)){
+      $("dlIcon").insertAdjacentHTML("beforeend", `<option value="${esc(f.icon)}">Current icon</option>`);
+    }
+    $("dlIcon").value = f ? f.icon : d[1];
+    const sz = parseSize(f && f.size);
+    $("dlSizeNum").value = f ? sz.num : ""; $("dlSizeUnit").value = sz.unit;
+    show($("dlErr"), false);
+    updateDlPreview();
+    show($("dlModal"), true); $("dlName").focus();
+  }
+  $("addDlBtn").addEventListener("click", () => openDlModal(null));
+
+  function cleanDriveInput(v){
+    v = v.trim();
+    if (/^https?:\/\//i.test(v) && !/drive\.google\.com|drive\.usercontent\.google\.com/i.test(v)) return v;  // external direct link
+    const m = v.match(/\/d\/([a-zA-Z0-9_-]+)/) || v.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m ? m[1] : v;
+  }
+
+  $("dlForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("dlErr"); show(err, false);
+    const title = $("dlName").value.trim(), type = getSelect($("dlType"), $("dlTypeCustom")),
+          num = $("dlSizeNum").value.trim().replace(/,/g, ""), driveId = cleanDriveInput($("dlDrive").value);
+    if (!title || !type || !driveId){ err.textContent = "Please fill in the name, type and Drive ID."; show(err, true); return; }
+    if (!/^\d+(\.\d+)?$/.test(num)){ err.textContent = "Size must be a number, e.g. 59.2"; show(err, true); return; }
+    const data = { title, category:$("dlCategory").value, icon:$("dlIcon").value, type, size:`${num} ${$("dlSizeUnit").value}`, driveId };
+    const btn = $("dlSave"); btn.disabled = true;
+    try{
+      if (editingDlId){
+        const old = dlData.find(x => x.id === editingDlId);
+        await setDoc(doc(db, "downloads", editingDlId), { ...data, order: old.order ?? Date.now() });
+      } else {
+        await addDoc(collection(db, "downloads"), { ...data, order: Date.now() });
+      }
+      show($("dlModal"), false); toast(editingDlId ? "File updated" : "File added"); await loadAll();
+    }catch(ex){ err.textContent = friendlyError(ex); show(err, true); }
+    btn.disabled = false;
+  });
+
+  /* ===================== SOCIAL & CONTACT SETTINGS ===================== */
+  // type: text | email | tel | url.  Stored in Firestore: settings/site
+  const SETTINGS_GROUPS = [
+    { title:"Contact details", sub:"Shown in the Contact section and the footer.", fields:[
+      ["location","Location","text","e.g. Kathmandu, Nepal"],
+      ["email","Email","email","you@example.com"],
+      ["phone","Phone (optional)","tel","+977 98XXXXXXXX"],
+      ["channelName","YouTube channel name","text","e.g. A2Z Teach"],
+      ["organisation","Organisation name (footer)","text","e.g. A2Z Teach"]
+    ]},
+    { title:"Social media links", sub:"Full links starting with https://. Empty = icon hidden.", fields:[
+      ["youtube","YouTube","url","https://youtube.com/@yourchannel"],
+      ["instagram","Instagram","url","https://www.instagram.com/yourname"],
+      ["facebook","Facebook","url","https://www.facebook.com/yourname"],
+      ["linkedin","LinkedIn","url","https://www.linkedin.com/in/yourname/"],
+      ["tiktok","TikTok","url","https://www.tiktok.com/@yourname"],
+      ["website","A2Z Teach Website","url","https://your-website.netlify.app/"]
+    ]},
+    { title:"Footer links", sub:"Shown at the bottom of the home page.", fields:[
+      ["terms","Terms & Condition","url","https://…"],
+      ["privacy","Privacy Policy","url","https://…"]
+    ]}
+  ];
+  const SETTINGS_KEYS = SETTINGS_GROUPS.flatMap(g => g.fields.map(f => f[0]));
+
+  $("settingsFields").innerHTML = SETTINGS_GROUPS.map(g => `
+    <div class="set-card">
+      <h2>${esc(g.title)}</h2><p class="sub">${esc(g.sub)}</p>
+      ${g.fields.map(f => `
+        <div class="field">
+          <label for="set_${f[0]}">${esc(f[1])}</label>
+          <input class="input" id="set_${f[0]}" type="${f[2]}" placeholder="${esc(f[3])}" autocomplete="off" spellcheck="false">
+        </div>`).join("")}
+    </div>`).join("");
+
+  // Only used to pre-fill the form the very first time (nothing is published until you click Save)
+  const FIRST_TIME_SUGGESTIONS = {
+    location:"Kathmandu, Nepal", email:"a2zteach0@gmail.com", channelName:"A2Z Teach", organisation:"A2Z Teach",
+    youtube:"https://youtube.com/@a2z-teach0", instagram:"https://www.instagram.com/rupak_kushwaha1",
+    facebook:"https://www.facebook.com/Rupak.Kushwaha0", linkedin:"https://www.linkedin.com/in/rupak-kushwaha0/",
+    tiktok:"https://www.tiktok.com/@rupak_kushwaha", website:"https://a2z-teach-website.netlify.app/",
+    terms:"https://sites.google.com/view/rupakkushwaha/home", privacy:"https://sites.google.com/view/rupakkushwaha/home"
+  };
+
+  let settingsLoaded = false;
+  async function loadSettings(){
+    if (settingsLoaded) return;
+    try{
+      const snap = await getDoc(doc(db, "settings", "site"));
+      const d = snap.exists() ? snap.data() : FIRST_TIME_SUGGESTIONS;
+      SETTINGS_KEYS.forEach(k => $("set_" + k).value = d[k] || "");
+      $("setNote").textContent = snap.exists() ? "" : "Pre-filled with your previous details. Click Save to publish them.";
+      settingsLoaded = true;
+    }catch(e){ toast(friendlyError(e), true); }
+  }
+
+  $("settingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("setErr"); show(err, false);
+    const data = {};
+    SETTINGS_KEYS.forEach(k => data[k] = $("set_" + k).value.trim());
+    for (const g of SETTINGS_GROUPS) for (const [k, label, type] of g.fields){
+      const v = data[k]; if (!v) continue;
+      if (type === "url" && !/^https?:\/\/\S+\.\S+/i.test(v)){ err.textContent = `${label}: enter a full link starting with https://`; show(err, true); $("set_" + k).focus(); return; }
+      if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ err.textContent = `${label}: enter a valid email address`; show(err, true); $("set_" + k).focus(); return; }
+    }
+    const btn = $("setSave"); btn.disabled = true;
+    try{
+      await setDoc(doc(db, "settings", "site"), data);
+      $("setNote").textContent = ""; settingsLoaded = true;
+      toast("Saved — your website is updated");
+    }catch(ex){ err.textContent = friendlyError(ex); show(err, true); }
+    btn.disabled = false;
+  });
+
+  /* ===================== MODAL CLOSE ===================== */
+  document.querySelectorAll(".modal-bg").forEach(bg => {
+    bg.addEventListener("mousedown", (e) => { if (e.target === bg) show(bg, false); });
+    bg.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => show(bg, false)));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.querySelectorAll(".modal-bg").forEach(m => show(m, false));
+  });
+</script>
+</body>
+</html>
